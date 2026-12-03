@@ -37,7 +37,7 @@ GROQ_API_KEY=sua_chave_aqui
 python main.py
 ```
 
-Para mudar o clima dos dilemas, edite a variável `CLIMA` no `main.py` (cotidiano, sombrio ou recife).
+Ao iniciar, o jogo pergunta o clima dos dilemas: cotidiano, sombrio ou Recife.
 
 ## Autor
 
