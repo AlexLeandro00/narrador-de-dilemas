@@ -6,7 +6,16 @@ load_dotenv()
 client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 MODELO = "openai/gpt-oss-120b"
-CLIMA = "cotidiano"
+OPCOES = {"1": "cotidiano", "2": "sombrio", "3": "ligado a Recife (cidade, cultura e dia a dia recifense)"}
+
+print("Escolha o clima do jogo:")
+print("1 - Cotidiano")
+print("2 - Sombrio")
+print("3 - Recife")
+
+escolha_clima = input("Clima (1, 2 ou 3): ").strip()
+CLIMA = OPCOES.get(escolha_clima, "cotidiano")
+print()
 RODADAS = 5
 
 sistema = f"""Você é um narrador de dilemas morais. Clima: {CLIMA}.
