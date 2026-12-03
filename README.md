@@ -1,44 +1,39 @@
-# Narrador de Dilemas
+## Requisitos
 
-Jogo de dilemas morais no terminal, narrado por IA. A cada rodada o narrador cria um dilema com 3 opções, você escolhe, e ele conta a consequência da sua escolha e já apresenta o próximo dilema. No final, a IA analisa que tipo de pessoa suas decisões mostraram.
-
-Projeto da disciplina de Inteligência Artificial (ADS).
-
-## Como funciona
-
-- A IA toma decisões narrativas: ela cria os dilemas e decide as consequências de cada escolha.
-- O histórico da conversa é enviado a cada rodada, então a IA lembra do que você escolheu antes.
-- São 5 rodadas e um desfecho com a análise do seu perfil.
-
-## Tecnologias
-
-- Python
-- API da Groq (modelo `openai/gpt-oss-120b`)
-- python-dotenv
+- Python 3.9 ou mais novo (https://www.python.org/downloads/). No instalador do Windows, marque "Add Python to PATH".
+- Git (https://git-scm.com/downloads), para baixar o projeto.
+- Conexão com a internet (a IA roda na nuvem da Groq e o site carrega as fontes do Google Fonts).
+- Uma chave de API gratuita da Groq: https://console.groq.com/keys
 
 ## Como rodar
 
-1. Instale as dependências:
+1. Baixe o projeto:
 
 ```
-pip install groq python-dotenv
+git clone https://github.com/AlexLeandro00/narrador-de-dilemas.git
+cd narrador-de-dilemas
 ```
 
-2. Crie uma chave em https://console.groq.com/keys
-3. Crie um arquivo `.env` na pasta do projeto com:
+2. Instale as bibliotecas (groq, python-dotenv e flask):
+
+```
+pip install -r requirements.txt
+```
+
+Se `pip` não for reconhecido, use `python -m pip install -r requirements.txt` (ou `py -m pip ...` no Windows).
+
+3. Crie um arquivo chamado `.env` na pasta do projeto com a sua chave (o arquivo não vai pro GitHub de propósito):
 
 ```
 GROQ_API_KEY=sua_chave_aqui
 ```
 
-4. Rode o jogo:
+4. Rode o servidor:
 
 ```
-python main.py
+python app.py
 ```
 
-Ao iniciar, o jogo pergunta o clima dos dilemas: cotidiano, sombrio ou Recife.
+5. Abra http://127.0.0.1:5000 no navegador.
 
-## Autor
-
-Alex  leandro ramos da silva
+A versão de terminal continua disponível com `python main.py`.
