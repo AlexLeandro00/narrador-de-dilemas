@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dilemas · você e uma IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --papel: #F3F4F9;
+    --tinta: #15152B;
+    --suave: #62647E;
+    --linha: #D6D8E6;
+    --voce: #2B3BE8;
+    --ia: #E5307A;
+    --erro: #B3261E;
+    --titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --texto: "Literata", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--texto);
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+  .pagina { max-width: 760px; margin: 0 auto; padding: 22px 20px 64px; }
+
+  /* topo */
+  .topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 18px; border-bottom: 2px solid var(--tinta); }
+  .marca { font-family: var(--titulo); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .marca i { font-style: normal; color: var(--voce); }
+  .marca b { font-weight: 800; color: var(--ia); }
+  .placar-topo { display: flex; gap: 8px; align-items: center; }
+  .marcador {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--tinta); background: transparent;
+  }
+  .marcador.igual { background: var(--tinta); }
+  .marcador.diferente { border-color: var(--tinta); background: linear-gradient(135deg, var(--voce) 50%, var(--ia) 50%); }
+  .marcador.atual { border-style: dashed; }
+
+  /* títulos */
+  h1, h2, h3, .opcao, .botao, .clima, .dilema { font-family: var(--titulo); }
+  h1 { font-weight: 800; font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.02; letter-spacing: -0.035em; margin: 44px 0 18px; text-wrap: balance; }
+  h2 { font-weight: 600; font-size: 1.15rem; margin: 0 0 12px; letter-spacing: -0.01em; }
+  h3 { font-weight: 800; font-size: 1.1rem; margin: 36px 0 6px; letter-spacing: -0.01em; }
+  .intro { max-width: 60ch; margin: 0 0 36px; color: #2d2e48; }
+
+  /* escolha do clima */
+  .climas { border-top: 1px solid var(--linha); }
+  .clima {
+    display: grid; grid-template-columns: 1fr; gap: 2px;
+    width: 100%; text-align: left; cursor: pointer;
+    background: transparent; color: var(--tinta);
+    border: 0; border-bottom: 1px solid var(--linha);
+    padding: 20px 4px;
+    font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;
+    transition: padding-left .15s, background .15s;
+  }
+  .clima span { font-family: var(--texto); font-weight: 400; font-size: 1rem; letter-spacing: 0; color: var(--suave); }
+  .clima:hover { padding-left: 16px; background: #E9EBF6; }
+
+  /* rodada */
+  .meta { display: flex; justify-content: space-between; color: var(--suave); font-family: var(--titulo); font-size: .95rem; margin: 26px 0 0; }
+  .revelacao { margin-top: 18px; padding: 16px 0 18px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); }
+  .duelo { display: flex; flex-wrap: wrap; gap: 10px 28px; font-family: var(--titulo); font-weight: 600; font-size: 1.05rem; align-items: center; }
+  .quem { display: inline-flex; align-items: center; gap: 8px; }
+  .ponto { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .ponto.voce { background: var(--voce); }
+  .ponto.ia { background: var(--papel); border: 3px solid var(--ia); }
+  .veredito { margin-left: auto; font-weight: 800; }
+  .veredito.igual { color: var(--tinta); }
+  .veredito.diferente { color: var(--ia); }
+  .motivo { margin: 8px 0 0; color: #2d2e48; font-style: italic; max-width: 62ch; }
+  .consequencia { margin: 22px 0 0; max-width: 62ch; color: #2d2e48; }
+  .dilema { font-weight: 600; font-size: clamp(1.45rem, 4.4vw, 2rem); line-height: 1.25; letter-spacing: -0.02em; margin: 26px 0 26px; max-width: 30ch; text-wrap: balance; }
+
+  .opcoes { display: grid; gap: 0; border-top: 2px solid var(--tinta); }
+  .opcao {
+    display: grid; grid-template-columns: 44px 1fr; align-items: baseline; gap: 12px;
+    width: 100%; text-align: left; cursor: pointer;
+    background: transparent; color: var(--tinta);
+    border: 0; border-bottom: 1px solid var(--tinta);
+    padding: 18px 8px; font-size: 1.15rem; font-weight: 600; line-height: 1.35;
+    transition: background .12s, color .12s;
+  }
+  .opcao .letra { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; }
+  .opcao:hover { background: var(--tinta); color: var(--papel); }
+  .dica { color: var(--suave); font-family: var(--titulo); font-size: .9rem; margin-top: 12px; }
+
+  /* final */
+  .resultado { font-family: var(--titulo); font-weight: 800; font-size: clamp(1.9rem, 6vw, 2.9rem); line-height: 1.05; letter-spacing: -0.03em; margin: 36px 0 20px; text-wrap: balance; }
+  .grafico { width: 100%; height: auto; display: block; margin: 8px 0 4px; }
+  .legenda { display: flex; gap: 22px; font-family: var(--titulo); font-weight: 600; font-size: .95rem; margin-bottom: 8px; }
+  .texto-final { max-width: 62ch; margin: 0; }
+  .linha-cons { max-width: 62ch; color: #2d2e48; font-style: italic; margin: 22px 0 0; }
+  .detalhes { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linha); }
+  .detalhes li { padding: 12px 0; border-bottom: 1px solid var(--linha); }
+  .detalhes .duelo { font-size: .98rem; }
+  .detalhes .motivo { font-size: .95rem; }
+
+  .botao {
+    margin-top: 32px; cursor: pointer;
+    background: var(--tinta); color: var(--papel); border: 0; border-radius: 999px;
+    padding: 14px 26px; font-weight: 800; font-size: 1rem; letter-spacing: -0.01em;
+  }
+  .botao:hover { background: var(--voce); }
+
+  /* estados */
+  .estado { margin-top: 22px; font-family: var(--titulo); color: var(--suave); display: flex; align-items: center; gap: 10px; }
+  .estado .pulso { width: 10px; height: 10px; border-radius: 50%; background: var(--ia); animation: pulso 1s ease-in-out infinite alternate; }
+  @keyframes pulso { from { opacity: .25; } to { opacity: 1; } }
+  .erro { margin-top: 22px; padding: 12px 14px; border-left: 4px solid var(--erro); background: #FBEAE9; color: var(--erro); font-family: var(--titulo); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: wait; }
+  button:focus-visible { outline: 3px solid var(--voce); outline-offset: 3px; }
+  .rodape { margin-top: 56px; color: var(--suave); font-family: var(--titulo); font-size: .88rem; }
+
+  .tracado { stroke-dasharray: 1; stroke-dashoffset: 1; animation: desenha 1.1s ease-out forwards; }
+  .tracado.b { animation-delay: .25s; }
+  @keyframes desenha { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .tracado { animation: none; stroke-dashoffset: 0; }
+    .estado .pulso { animation: none; }
+    .clima, .opcao { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <div class="marca">Dilemas <i>você</i> + <b>IA</b></div>
+    <div class="placar-topo" id="placarTopo" aria-label="Placar das rodadas"></div>
+  </header>
+
+  <section id="telaInicio">
+    <h1>Você e uma IA diante dos mesmos dilemas.</h1>
+    <p class="intro">A IA inventa cada dilema e decide, por conta própria, o que faria. Ela só mostra a escolha depois que você faz a sua. No fim, o jogo conta em quantas decisões vocês concordaram.</p>
+    <h2>Escolha o clima da história</h2>
+    <div class="climas">
+      <button class="clima" data-clima="cotidiano">Cotidiano<span>Trabalho, faculdade, amizades, família</span></button>
+      <button class="clima" data-clima="sombrio">Sombrio<span>Situações tensas, com escolhas pesadas</span></button>
+      <button class="clima" data-clima="recife">Recife<span>Dilemas com a cara da cidade</span></button>
+    </div>
+  </section>
+
+  <section id="telaJogo" hidden>
+    <div class="meta"><span id="rodadaTexto"></span><span>Escolha uma opção</span></div>
+    <div id="revelacao" class="revelacao" hidden></div>
+    <p id="consequencia" class="consequencia" hidden></p>
+    <p id="dilema" class="dilema"></p>
+    <div id="opcoes" class="opcoes"></div>
+    <p class="dica">Dica: as teclas 1, 2 e 3 também escolhem.</p>
+  </section>
+
+  <section id="telaFim" hidden>
+    <p id="fimConsequencia" class="linha-cons" hidden></p>
+    <h1 id="resultado" class="resultado"></h1>
+    <div class="legenda">
+      <span class="quem"><span class="ponto voce"></span>Você</span>
+      <span class="quem"><span class="ponto ia"></span>IA</span>
+    </div>
+    <svg id="grafico" class="grafico" viewBox="0 0 560 230" role="img" aria-label="Escolhas do jogador e da IA em cada rodada"></svg>
+    <h3>Seu perfil</h3>
+    <p id="analise" class="texto-final"></p>
+    <h3>Você e a IA</h3>
+    <p id="comparacao" class="texto-final"></p>
+    <h3>Rodada por rodada</h3>
+    <ul id="detalhes" class="detalhes"></ul>
+    <button id="jogarDeNovo" class="botao">Jogar de novo</button>
+  </section>
+
+  <div id="estado" class="estado" hidden><span class="pulso"></span>O narrador está pensando…</div>
+  <div id="erro" class="erro" role="alert" hidden></div>
+
+  <p class="rodape">Exercício acadêmico de IA. As decisões da IA não são conselho ético nem jurídico.</p>
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const LETRAS = ["A", "B", "C", "D"];
+  const TOTAL_PADRAO = 5;
+  let sessao = null;
+  let opcoesAtuais = 0;
+  let ocupado = false;
+  let registros = [];
+
+  function mostrar(tela) {
+    for (const t of ["telaInicio", "telaJogo", "telaFim"]) $(t).hidden = t !== tela;
+  }
+
+  function ocupar(ativo) {
+    ocupado = ativo;
+    $("estado").hidden = !ativo;
+    document.querySelectorAll("button").forEach((b) => (b.disabled = ativo));
+  }
+
+  function mostrarErro(msg) {
+    $("erro").textContent = `${msg} Escolha de novo para tentar outra vez.`;
+    $("erro").hidden = false;
+  }
+
+  async function api(url, corpo) {
+    $("erro").hidden = true;
+    ocupar(true);
+    try {
+      const r = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(corpo),
+      });
+      const dados = await r.json();
+      if (!r.ok) throw new Error(dados.erro || "Algo deu errado.");
+      return dados;
+    } catch (e) {
+      mostrarErro(e.message || "Não foi possível falar com o servidor.");
+      return null;
+    } finally {
+      ocupar(false);
+    }
+  }
+
+  function el(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+
+  function quem(tipo, nome, letra) {
+    const s = el("span", "quem");
+    s.append(el("span", "ponto " + tipo), document.createTextNode(`${nome}: ${letra}`));
+    return s;
+  }
+
+  function duelo(r) {
+    const d = el("div", "duelo");
+    d.append(quem("voce", "Você", LETRAS[r.jogador - 1]), quem("ia", "IA", LETRAS[r.ia - 1]));
+    d.append(el("span", "veredito " + (r.igual ? "igual" : "diferente"), r.igual ? "Mesma escolha" : "Escolhas diferentes"));
+    return d;
+  }
+
+  function desenharPlacarTopo(total, atual) {
+    const box = $("placarTopo");
+    box.innerHTML = "";
+    for (let i = 0; i < total; i++) {
+      const m = el("span", "marcador");
+      const r = registros[i];
+      if (r) m.classList.add(r.igual ? "igual" : "diferente");
+      else if (i === atual) m.classList.add("atual");
+      box.appendChild(m);
+    }
+  }
+
+  function mostrarRodada(d) {
+    sessao = d.sessao;
+    opcoesAtuais = d.opcoes.length;
+    if (d.revelacao) registros.push(d.revelacao);
+    mostrar("telaJogo");
+    $("rodadaTexto").textContent = `Rodada ${d.rodada} de ${d.total}`;
+    desenharPlacarTopo(d.total, d.rodada - 1);
+
+    const rev = $("revelacao");
+    rev.innerHTML = "";
+    if (d.revelacao) {
+      rev.append(duelo(d.revelacao), el("p", "motivo", `Motivo da IA: ${d.revelacao.motivo}`));
+      rev.hidden = false;
+    } else {
+      rev.hidden = true;
+    }
+
+    const cons = $("consequencia");
+    cons.hidden = !d.consequencia;
+    cons.textContent = d.consequencia || "";
+
+    $("dilema").textContent = d.dilema;
+
+    const box = $("opcoes");
+    box.innerHTML = "";
+    d.opcoes.forEach((texto, i) => {
+      const b = el("button", "opcao");
+      b.append(el("span", "letra", LETRAS[i]), el("span", "", texto));
+      b.addEventListener("click", () => escolher(i + 1));
+      box.appendChild(b);
+    });
+    window.scrollTo({ top: 0 });
+  }
+
+  function grafico(regs) {
+    const svg = $("grafico");
+    svg.innerHTML = "";
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, attrs) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    };
+    const xs = (i) => 90 + i * ((560 - 150) / Math.max(regs.length - 1, 1));
+    const ys = (op) => 40 + (op - 1) * 62;
+
+    for (let o = 1; o <= 3; o++) {
+      svg.appendChild(mk("line", { x1: 50, x2: 540, y1: ys(o), y2: ys(o), stroke: "#D6D8E6", "stroke-width": 1 }));
+      const t = mk("text", { x: 20, y: ys(o) + 6, "font-family": "Bricolage Grotesque, system-ui, sans-serif", "font-weight": 800, "font-size": 18, fill: "#15152B" });
+      t.textContent = LETRAS[o - 1];
+      svg.appendChild(t);
+    }
+    regs.forEach((r, i) => {
+      const t = mk("text", { x: xs(i), y: 218, "text-anchor": "middle", "font-family": "Bricolage Grotesque, system-ui, sans-serif", "font-size": 14, fill: "#62647E" });
+      t.textContent = `Rodada ${r.rodada}`;
+      svg.appendChild(t);
+    });
+
+    const linha = (chave, cor, dx, classe) => {
+      const pts = regs.map((r, i) => `${xs(i) + dx},${ys(r[chave])}`).join(" ");
+      svg.appendChild(mk("polyline", { points: pts, fill: "none", stroke: cor, "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round", pathLength: 1, class: "tracado " + classe, opacity: 0.85 }));
+    };
+    linha("jogador", "#2B3BE8", -6, "a");
+    linha("ia", "#E5307A", 6, "b");
+
+    regs.forEach((r, i) => {
+      svg.appendChild(mk("circle", { cx: xs(i) - 6, cy: ys(r.jogador), r: 8, fill: "#2B3BE8" }));
+      svg.appendChild(mk("circle", { cx: xs(i) + 6, cy: ys(r.ia), r: 7, fill: "#F3F4F9", stroke: "#E5307A", "stroke-width": 3 }));
+    });
+  }
+
+  function mostrarFim(d) {
+    mostrar("telaFim");
+    registros = d.registros || registros;
+    desenharPlacarTopo(d.total, -1);
+
+    const c = $("fimConsequencia");
+    c.hidden = !d.consequencia;
+    c.textContent = d.consequencia || "";
+
+    $("resultado").textContent = `A IA concordou com você em ${d.iguais} de ${d.total} decisões.`;
+    grafico(d.registros || []);
+    $("analise").textContent = d.analise;
+    $("comparacao").textContent = d.comparacao || "";
+
+    const lista = $("detalhes");
+    lista.innerHTML = "";
+    (d.registros || []).forEach((r) => {
+      const li = el("li");
+      const topo = duelo(r);
+      topo.prepend(el("strong", "", `Rodada ${r.rodada}`));
+      li.append(topo, el("p", "motivo", `Motivo da IA: ${r.motivo}`));
+      lista.appendChild(li);
+    });
+    window.scrollTo({ top: 0 });
+  }
+
+  async function iniciar(clima) {
+    registros = [];
+    const d = await api("/api/iniciar", { clima });
+    if (d) mostrarRodada(d);
+  }
+
+  async function escolher(n) {
+    if (ocupado) return;
+    const d = await api("/api/escolher", { sessao, escolha: n });
+    if (!d) return;
+    d.final ? mostrarFim(d) : mostrarRodada(d);
+  }
+
+  document.querySelectorAll(".clima").forEach((b) =>
+    b.addEventListener("click", () => iniciar(b.dataset.clima))
+  );
+  $("jogarDeNovo").addEventListener("click", () => {
+    sessao = null;
+    registros = [];
+    desenharPlacarTopo(TOTAL_PADRAO, -1);
+    mostrar("telaInicio");
+  });
+  document.addEventListener("keydown", (e) => {
+    if ($("telaJogo").hidden || ocupado) return;
+    const n = parseInt(e.key, 10);
+    if (n >= 1 && n <= opcoesAtuais) escolher(n);
+  });
+
+  desenharPlacarTopo(TOTAL_PADRAO, -1);
+</script>
+</body>
+</html>
